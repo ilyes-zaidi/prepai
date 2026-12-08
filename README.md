@@ -9,6 +9,8 @@ A student uploads a CV. The app **removes personal data**, uses an LLM to **extr
 
 Choice questions are graded in code. Open answers are graded by the AI, which also writes personalised feedback. The dashboard shows your progress and your weakest skills.
 
+📄 **Technical report** (architecture, data model, flow diagram, prompts, testing): [docs/PrepAI-Technical-Report.pdf](docs/PrepAI-Technical-Report.pdf)
+
 ## Stack
 
 | Layer | Choice | Why |
