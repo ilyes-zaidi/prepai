@@ -4,8 +4,16 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { AppError } from "../errors.js";
 
-export const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
+// Default: Claude Haiku 5.5, the cheapest current model ($0.10 / $0.50 per million tokens).
+// For better quizzes, set CLAUDE_MODEL=claude-sonnet-5-5 or claude-opus-5-5 in server/.env.
+export const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
 const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 90_000);
+
+// Server-side refusal fallback exists for Opus/Sonnet/Fable, but not for Haiku 5.5.
+const SUPPORTS_FALLBACK = !MODEL.startsWith("claude-haiku");
+const fallbackParams = SUPPORTS_FALLBACK
+  ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }
+  : {};
 
 export const isMockMode = () => process.env.AI_MOCK === "true";
 
@@ -33,9 +41,9 @@ export async function callStructured({ system, user, schema, effort = "low", max
     response = await anthropic.beta.messages.parse({
       model: MODEL,
       max_tokens: maxTokens,
-      // If a safety classifier declines, the API retries on a fallback model in the same call.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      // If a safety classifier declines, the API retries on a fallback model in the same call
+      // (only on models that support it; otherwise a refusal becomes AI_REFUSED below).
+      ...fallbackParams,
       system,
       messages: [{ role: "user", content: user }],
       output_config: { effort, format: betaZodOutputFormat(schema) },

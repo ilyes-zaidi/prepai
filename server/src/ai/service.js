@@ -32,7 +32,8 @@ export async function generateQuiz({ cv, difficulty, count, types }) {
         system: P.QUIZ_GENERATION_SYSTEM,
         user: P.quizGenerationUser({ ...cv, difficulty, count, types }),
         schema: QuizSchema,
-        effort: "medium",
+        // Low effort keeps the demo cheap; raise to "medium" for better questions.
+        effort: "low",
       });
 
   // Business validation: keep only well-formed questions of an allowed type.
